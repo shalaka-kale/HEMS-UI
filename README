@@ -1,0 +1,41 @@
+hems-pwa/
+├── index.html              ← HTML skeleton only (no CSS, no JS)
+├── manifest.json           ← PWA metadata (name, icons, theme color)
+├── sw.js                   ← Service worker (offline + caching)
+│
+├── css/
+│   ├── tokens.css          ← Design variables (colors, fonts, spacing)
+│   ├── layout.css          ← Page structure (grid, header, tabs, main)
+│   └── components.css      ← Visual components (cards, toggles, badges)
+│
+└── js/
+    ├── devices-config.js   ← Static list of all 12 known devices
+    ├── state.js            ← Single shared data object for the app
+    ├── simulator.js        ← Generates fake energy data when offline
+    ├── charts.js           ← Draws line + bar charts on <canvas>
+    ├── renderer.js         ← Writes state into the DOM (all HTML updates)
+    ├── connection.js       ← WebSocket + polling data layer
+    ├── settings.js         ← Wires the Settings form to state
+    ├── router.js           ← Tab switching between the 4 views
+    ├── pwa.js              ← Install prompt + service worker registration
+    └── main.js             ← Entry point — boots everything in order
+
+How it works end-to-end
+Boot sequence (main.js runs last, after all scripts load):
+initCharts() → bindSettings() → refreshData() → startPolling()
+Data flow every 5 seconds:
+simulator.js → refreshData()
+  → updates state.devices, state.currentPower, state.history24h
+  → calls renderer.js → writes numbers into DOM elements
+  → calls charts.js   → redraws canvas charts
+When you plug in a real WebSocket (Settings → WebSocket Endpoint):
+connection.js → connectWebSocket(url)
+  → on message: mergeWebSocketData() patches state with real values
+  → polling stops automatically; resumes if connection drops
+CSS is layered by concern:
+
+tokens.css — only CSS variables, no selectors with real styling
+layout.css — only structure (flexbox, grid, positioning)
+components.css — only visual appearance (colors, shadows, animations)
+
+To add a real device, just add one line to devices-config.js. To connect real hardware, point the WebSocket field at your Raspberry Pi / Home Assistant / MQTT broker and delete simulator.js when you're ready.

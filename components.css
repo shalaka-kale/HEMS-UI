@@ -1,0 +1,349 @@
+/*
+ * components.css
+ * ─────────────────────────────────────────────────────────
+ * Visual styling for every reusable UI component:
+ * stat cards, device cards, chart cards, toggles,
+ * settings rows, connection banner, install prompt.
+ */
+
+/* ─────────────────────────────────────
+   TOP BAR COMPONENTS
+───────────────────────────────────── */
+
+.topbar-logo {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.topbar-logo span {
+  color: var(--text-mid);
+  font-weight: 400;
+}
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--accent2);
+  background: rgba(52, 232, 176, 0.08);
+  border: 1px solid rgba(52, 232, 176, 0.2);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent2);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+
+/* ─────────────────────────────────────
+   TAB BUTTONS
+───────────────────────────────────── */
+
+.tab {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tab.active          { background: rgba(99, 217, 255, 0.12); color: var(--accent); }
+.tab:hover:not(.active) { background: rgba(255, 255, 255, 0.04); color: var(--text-hi); }
+
+
+/* ─────────────────────────────────────
+   CONNECTION BANNER
+───────────────────────────────────── */
+
+.conn-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.conn-banner.connected    { background: rgba(52,232,176,.08);  border: 1px solid rgba(52,232,176,.2);  color: var(--accent2); }
+.conn-banner.polling      { background: rgba(247,194,94,.08);  border: 1px solid rgba(247,194,94,.2);  color: var(--accent3); }
+.conn-banner.disconnected { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.2); color: var(--accent4); }
+
+
+/* ─────────────────────────────────────
+   STAT CARDS
+───────────────────────────────────── */
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+  border-color: var(--border-hi);
+  box-shadow: var(--glow);
+}
+/* Colored top accent line, set via --card-accent inline style */
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--accent));
+  opacity: 0.7;
+}
+
+.stat-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-mid);
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-hi);
+  line-height: 1;
+}
+.stat-value small {
+  font-size: 0.65rem;
+  color: var(--text-mid);
+  margin-left: 3px;
+}
+.stat-delta {
+  margin-top: 6px;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.delta-up   { color: var(--accent4); }
+.delta-down { color: var(--accent2); }
+
+
+/* ─────────────────────────────────────
+   CHART CARD
+───────────────────────────────────── */
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 10px;
+}
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.chart-title  { font-size: 0.9rem; font-weight: 700; color: var(--text-hi); }
+.chart-legend { display: flex; gap: 12px; }
+.legend-item  { display: flex; align-items: center; gap: 5px; font-size: 0.65rem; color: var(--text-mid); font-family: var(--font-mono); }
+.legend-dot   { width: 8px; height: 8px; border-radius: 50%; }
+
+canvas.chart {
+  width: 100% !important;
+  height: 180px !important;
+  display: block;
+}
+
+
+/* ─────────────────────────────────────
+   DEVICE CARDS
+───────────────────────────────────── */
+
+.device-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: all 0.2s ease;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.device-card.on {
+  border-color: rgba(99, 217, 255, 0.2);
+  background: var(--bg-card2);
+}
+.device-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow-sm);
+}
+
+.device-icon  { font-size: 1.6rem; }
+.device-name  { font-size: 0.8rem; font-weight: 700; color: var(--text-hi); }
+.device-watts { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
+
+.device-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.device-status {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.status-on   { background: rgba(52,232,176,.15); color: var(--accent2); }
+.status-off  { background: rgba(255,255,255,.05); color: var(--text-lo); }
+.status-idle { background: rgba(247,194,94,.10);  color: var(--accent3); }
+
+
+/* ─────────────────────────────────────
+   TOGGLE SWITCH
+───────────────────────────────────── */
+
+.toggle {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  cursor: pointer;
+}
+.toggle input       { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: var(--text-lo);
+  transition: background 0.2s;
+}
+.toggle input:checked ~ .toggle-track { background: var(--accent2); }
+.toggle-thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.toggle input:checked ~ .toggle-thumb { transform: translateX(16px); }
+
+
+/* ─────────────────────────────────────
+   SETTINGS PAGE
+───────────────────────────────────── */
+
+.settings-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 10px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.settings-label { font-size: 0.85rem; font-weight: 600; color: var(--text-hi); }
+.settings-sub   { font-size: 0.7rem;  color: var(--text-mid); margin-top: 2px; }
+
+.settings-control input,
+.settings-control select {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--text-hi);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  width: 120px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.settings-control input:focus,
+.settings-control select:focus  { border-color: var(--accent); }
+.settings-control select option { background: var(--bg-card); }
+
+
+/* ─────────────────────────────────────
+   PWA INSTALL PROMPT
+───────────────────────────────────── */
+
+.install-prompt {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  font-size: 0.82rem;
+  max-width: calc(100vw - 32px);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.install-prompt button {
+  background: var(--accent);
+  color: var(--bg-deep);
+  border: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}
+.install-prompt button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.install-prompt .dismiss {
+  background: transparent;
+  color: var(--text-mid);
+  padding: 7px 8px;
+}

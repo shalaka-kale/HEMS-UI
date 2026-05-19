@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0f1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HEMS" />
+  <meta name="description" content="Home Energy Management System" />
+  <title>HEMS · Energy Dashboard</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="layout.css" />
+  <link rel="stylesheet" href="components.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-logo">HEMS<span> · Home Energy Management System </span></div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span id="conn-label">LIVE</span>
+    </div>
+  </header>
+
+  <!-- Tab navigation -->
+  <nav class="tabnav">
+    <button class="tab active" onclick="showView('dashboard', this)">⚡ Dashboard</button>
+    <button class="tab" onclick="showView('devices', this)">🔌 Devices</button>
+    <button class="tab" onclick="showView('costs', this)">💰 Costs</button>
+    <button class="tab" onclick="showView('settings', this)">⚙️ Settings</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- VIEW: Dashboard -->
+    <div id="view-dashboard" class="view active">
+      <div id="conn-banner" class="conn-banner polling">
+        <span>🔄</span><span id="conn-text">Polling every 5s · Simulated data</span>
+      </div>
+
+      <div class="section-label">Live Power</div>
+      <div class="hero-grid">
+        <div class="stat-card" style="--card-accent: var(--accent)">
+          <div class="stat-label">Now</div>
+          <div class="stat-value" id="stat-now">—<small>kW</small></div>
+          <div class="stat-delta delta-up" id="stat-now-d">↑ —</div>
+        </div>
+        <div class="stat-card" style="--card-accent: var(--accent2)">
+          <div class="stat-label">Today</div>
+          <div class="stat-value" id="stat-today">—<small>kWh</small></div>
+          <div class="stat-delta" id="stat-today-d">— vs yesterday</div>
+        </div>
+        <div class="stat-card" style="--card-accent: var(--accent3)">
+          <div class="stat-label">Cost Today</div>
+          <div class="stat-value" id="stat-cost-day">—<small>€</small></div>
+          <div class="stat-delta">at <span id="stat-price-label">—</span> €/kWh</div>
+        </div>
+        <div class="stat-card" style="--card-accent: var(--accent4)">
+          <div class="stat-label">Monthly Est.</div>
+          <div class="stat-value" id="stat-month">—<small>€</small></div>
+          <div class="stat-delta">projection</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Power — last 24 h</span>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>kW</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>cost/h</div>
+          </div>
+        </div>
+        <canvas id="chart24" class="chart"></canvas>
+      </div>
+
+      <div class="section-label">Top Consumers Right Now</div>
+      <div class="device-grid" id="top-consumers"></div>
+    </div>
+
+    <!-- VIEW: Devices -->
+    <div id="view-devices" class="view">
+      <div class="section-label">Connected Devices (<span id="device-count">0</span>)</div>
+      <div class="device-grid" id="device-list"></div>
+    </div>
+
+    <!-- VIEW: Costs -->
+    <div id="view-costs" class="view">
+      <div class="section-label">Cost Overview</div>
+      <div class="cost-row">
+        <div class="stat-card" style="--card-accent: var(--accent3)">
+          <div class="stat-label">This Hour</div>
+          <div class="stat-value" id="c-hour">—<small>€</small></div>
+        </div>
+        <div class="stat-card" style="--card-accent: var(--accent)">
+          <div class="stat-label">Today</div>
+          <div class="stat-value" id="c-day">—<small>€</small></div>
+        </div>
+        <div class="stat-card" style="--card-accent: var(--accent2)">
+          <div class="stat-label">30-day Proj.</div>
+          <div class="stat-value" id="c-month">—<small>€</small></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <span class="chart-title">Hourly Cost Today (€)</span>
+        </div>
+        <canvas id="chart-cost" class="chart"></canvas>
+      </div>
+
+      <div class="section-label">Device Cost Breakdown</div>
+      <div id="device-costs"></div>
+    </div>
+
+    <!-- VIEW: Settings -->
+    <div id="view-settings" class="view">
+      <div class="section-label">Energy Settings</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div><div class="settings-label">Electricity Price</div><div class="settings-sub">Fixed rate per kWh</div></div>
+          <div class="settings-control"><input type="number" id="set-price" value="0.28" step="0.01" min="0.01" /></div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Currency</div><div class="settings-sub">Symbol displayed</div></div>
+          <div class="settings-control">
+            <select id="set-currency">
+              <option value="€">€ Euro</option>
+              <option value="£">£ GBP</option>
+              <option value="$">$ USD</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Power Unit</div><div class="settings-sub">Display preference</div></div>
+          <div class="settings-control">
+            <select id="set-unit">
+              <option value="kW">kW</option>
+              <option value="W">W</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Refresh Rate</div><div class="settings-sub">Data polling interval</div></div>
+          <div class="settings-control">
+            <select id="set-refresh">
+              <option value="5000">5 seconds</option>
+              <option value="10000">10 seconds</option>
+              <option value="30000">30 seconds</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Time Zone</div><div class="settings-sub">For cost calculations</div></div>
+          <div class="settings-control">
+            <select id="set-tz">
+              <option value="Europe/Berlin">Berlin (CET)</option>
+              <option value="Europe/London">London (GMT)</option>
+              <option value="America/New_York">New York (EST)</option>
+              <option value="America/Los_Angeles">LA (PST)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Connection</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div><div class="settings-label">WebSocket Endpoint</div><div class="settings-sub">Leave empty to use simulation</div></div>
+          <div class="settings-control"><input type="text" id="set-ws" placeholder="ws://192.168.1.x:8080" style="width:180px;" /></div>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Current Mode</div><div class="settings-sub">Active data source</div></div>
+          <div style="font-family:var(--font-mono);font-size:.75rem;color:var(--accent3)" id="set-mode-label">Simulation</div>
+        </div>
+      </div>
+
+      <div class="section-label">About</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div><div class="settings-label">HEMS PWA</div><div class="settings-sub">Home Energy Management System</div></div>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-lo)">v1.0.0</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PWA install banner -->
+<div class="install-prompt" id="install-prompt" style="display:none">
+  <span>📲 Add HEMS to Home Screen</span>
+  <button id="install-btn">Install</button>
+  <button class="dismiss" id="install-dismiss">✕</button>
+</div>
+
+<!-- JS modules loaded in dependency order -->
+<script src="devices-config.js"></script>
+<script src="state.js"></script>
+<script src="simulator.js"></script>
+<script src="charts.js"></script>
+<script src="renderer.js"></script>
+<script src="connection.js"></script>
+<script src="settings.js"></script>
+<script src="router.js"></script>
+<script src="pwa.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

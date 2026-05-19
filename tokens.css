@@ -1,0 +1,60 @@
+/*
+ * tokens.css
+ * ─────────────────────────────────────────────────────────
+ * Single source of truth for every color, font, shadow,
+ * and size used across the app. Change a value here and
+ * it ripples everywhere automatically via CSS variables.
+ */
+
+:root {
+  /* ── Colors ── */
+  --bg-deep:   #040810;       /* page background            */
+  --bg-card:   #0c1424;       /* card / panel background    */
+  --bg-card2:  #101828;       /* card when device is ON     */
+
+  --border:    rgba(255, 255, 255, 0.07);    /* subtle borders    */
+  --border-hi: rgba(99, 217, 255, 0.25);    /* highlighted border */
+
+  --accent:    #63d9ff;   /* cyan  — primary live data  */
+  --accent2:   #34e8b0;   /* green — export / savings   */
+  --accent3:   #f7c25e;   /* amber — cost / warnings    */
+  --accent4:   #ff6b6b;   /* red   — high consumption   */
+
+  --text-hi:   #f0f8ff;   /* headings, values           */
+  --text-mid:  #8ba8c4;   /* labels, secondary text     */
+  --text-lo:   #3a5272;   /* muted / disabled           */
+
+  /* ── Shadows / glows ── */
+  --glow:    0 0 40px rgba(99, 217, 255, 0.12);
+  --glow-sm: 0 0 16px rgba(99, 217, 255, 0.18);
+
+  /* ── Shape ── */
+  --radius:    16px;
+  --radius-sm: 10px;
+
+  /* ── Typography ── */
+  --font-mono: 'Space Mono', monospace;   /* numbers, data values */
+  --font-ui:   'Syne', sans-serif;        /* labels, headings     */
+}
+
+/* ── Base reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { height: 100%; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-deep);
+  color: var(--text-hi);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-lo); border-radius: 2px; }
